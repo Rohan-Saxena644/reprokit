@@ -1,0 +1,45 @@
+# ReproKit
+
+**Share the bug. Not the secrets.**
+
+Private debugging evidence, prepared entirely on your device. A static browser workspace for turning logs, JSON, configuration and screenshots into a reviewed reproduction ZIP. MIT licensed original code for SLAY HACKS 2026.
+
+![A log with corresponding pseudonyms and a preserved HTTP 403](docs/screenshots/workspace.png)
+
+## Run locally
+
+Use Node 24+ and npm, Bash, curl and sha256sum. Tested on Linux with Node 26.13.1. From the repository root run
+
+```sh
+npm ci --ignore-scripts
+npm run assets
+npm run build
+npm run preview -- --host 127.0.0.1
+```
+
+Open the printed localhost URL. Use production preview for offline tests. Development HMR needs network features restricted by the app CSP. No API key. Asset setup requires internet on first use and verifies pinned files. See [sizes and licenses](docs/THIRD_PARTY_NOTICES.md).
+
+1. Initialize models on a trusted device. Allow about 140 MB for public runtime and model files. For a smaller text workflow choose **Text only**. This disables NER and screenshot input.
+2. Try **Failed API request**. Compare the application log and JSON, follow EMAIL_001 under Relationships and inspect the screenshot. The example is synthetic and runs the real scanner.
+3. For private work, clear the session, initialize, disable networking and test a synthetic case first. Add up to 12 files totaling 24 MB. Text must be UTF-8 up to 24,000 bytes per file. PNG and JPEG limits are 8 MiB, 5,000 px per side and 8 MP.
+4. Review every preview. Click a finding to highlight its occurrences. Ignore a false positive only if it should remain in every file. Use Scan settings for manual terms, fields and operational details. Drag on an original screenshot to mask, click a manual box to remove it and redraw.
+5. Edit the bug report. Confirm review, verify and inspect the generated report. Copy or download explicitly. The report describes observations, never a confirmed reproduction. Inspect the extracted files before sharing.
+
+**No guarantee of anonymity.** Keep real credentials out of demos. Read the [privacy boundary](docs/PRIVACY.md), [threat model](docs/THREAT_MODEL.md) and [measured limitations](docs/BENCHMARKS.md).
+
+## Test and distribute
+
+```sh
+npm test
+npx playwright install chromium
+npm run build
+npm run browser -- --bench
+npm run browser -- --film
+bash scripts/edit.sh
+```
+
+Run commands in order. Use a desktop with enough RAM for Chromium. The last two steps take several minutes and need executable FFmpeg binaries, installed by npm on supported platforms. Browser tests overwrite synthetic screenshots and release/example.zip. Benchmarks write docs/results.json. The film records genuine UI interactions using those results. See [submission guide](docs/DEVPOST.md).
+
+Deploy the contents of dist at a dedicated HTTPS origin root, or serve locally on loopback. Support WASM MIME types and single files of at least 109 MB. Serve .gz as raw bytes without automatic Content-Encoding decompression. Set Cache-Control for sw.js to no-cache. Avoid third-party scripts, host analytics and HTML fallback rewrites for missing assets. Run offline and network tests again on the final origin. File URLs and subpath hosting are unsupported.
+
+[Architecture](docs/ARCHITECTURE.md) · [Learning guide](docs/LEARNING_GUIDE.md) · [Differentiation](docs/DIFFERENTIATION.md) · [Project status](docs/PROJECT_STATUS.md)

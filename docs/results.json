@@ -1,0 +1,121 @@
+{
+  "browser": "161.0.8219.4",
+  "coldMs": 6412,
+  "cachedMs": 2877,
+  "packageMs": 852,
+  "onlineRequests": [],
+  "storage": {
+    "keys": [
+      "/index.html",
+      "/assets/index-C4clgiK_.css",
+      "/assets/index-D2Ul6g44.js",
+      "/assets/ner.worker-BXcyYP2g.js",
+      "/local/eng.traineddata.gz",
+      "/local/ort-wasm-simd-threaded.jsep.mjs",
+      "/local/ort-wasm-simd-threaded.jsep.wasm",
+      "/local/tesseract-core-lstm.wasm.js",
+      "/local/worker.min.js",
+      "/local/ner/config.json",
+      "/local/ner/tokenizer.json",
+      "/local/ner/tokenizer_config.json",
+      "/local/ner/onnx/model_quantized.onnx"
+    ],
+    "db": [],
+    "local": 0,
+    "session": 0
+  },
+  "offline": true,
+  "scores": {
+    "patterns": {
+      "tp": 11,
+      "fp": [],
+      "fn": [
+        "Maya Carter",
+        "London",
+        "Alex Morgan",
+        "Microsoft",
+        "Paris",
+        "Grace Parker",
+        "Orion Labs"
+      ],
+      "precision": 1,
+      "recall": 0.6111111111111112,
+      "f1": 0.7586206896551724
+    },
+    "ner": {
+      "tp": 7,
+      "fp": [],
+      "fn": [
+        "maya@example.test",
+        "48291",
+        "maya@example.test",
+        "48291",
+        "demoSecret92",
+        "sampleKey219",
+        "fixturePass22",
+        "Bearer demo-xyz",
+        "/home/maya/dev",
+        "10.2.3.4",
+        "service.internal"
+      ],
+      "precision": 1,
+      "recall": 0.3888888888888889,
+      "f1": 0.56
+    },
+    "combined": {
+      "tp": 18,
+      "fp": [],
+      "fn": [],
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    }
+  },
+  "ms": [
+    65,
+    43,
+    87,
+    159,
+    103,
+    82,
+    97,
+    38
+  ],
+  "ocr": [
+    {
+      "ms": 764,
+      "text": "(NN J\n$ curl /vl/orders\nmaya@example.test\nHTTP 403 Forbidden\n10.24.7.125\n",
+      "detected": [
+        "maya@example.test",
+        "10.24.7.125"
+      ]
+    },
+    {
+      "ms": 760,
+      "text": "(NN J\n$ migrate --dev\ndb.internal\nERROR Connection refused\nCheck database port\n",
+      "detected": [
+        "db.internal"
+      ]
+    },
+    {
+      "ms": 745,
+      "text": "(NN J\n$ npm run build\nalex@example.test\nERROR Cannot load module\nExit code 1\n",
+      "detected": [
+        "alex@example.test"
+      ]
+    }
+  ],
+  "removed": 18,
+  "total": 18,
+  "repeated": [
+    true,
+    true
+  ],
+  "diagnostic": [
+    true,
+    true,
+    true,
+    true,
+    true
+  ]
+}
