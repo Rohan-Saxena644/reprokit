@@ -19,8 +19,8 @@ npm run preview -- --host 127.0.0.1
 
 Open the printed localhost URL. Use production preview for offline tests. Development HMR needs network features restricted by the app CSP. No API key. Asset setup requires internet on first use and verifies pinned files. See [sizes and licenses](docs/THIRD_PARTY_NOTICES.md).
 
-1. Initialize models on a trusted device. Allow about 140 MB for public runtime and model files. For a smaller text workflow choose **Text only**. This disables NER and screenshot input.
-2. Try **Failed API request**. Compare the application log and JSON, follow EMAIL_001 under Relationships and inspect the screenshot. The example is synthetic and runs the real scanner.
+1. For a guided example, click **Failed API request** to load the models and scan synthetic data. To start with your own files, choose **Initialize models** on a trusted device. Allow about 140 MB for public runtime and model files. For a smaller text workflow choose **Text only**. This disables NER and screenshot input.
+2. In the example, compare the application log and JSON, follow EMAIL_001 under Relationships and inspect the screenshot. The example is synthetic and runs the real scanner.
 3. For private work, clear the session, initialize, disable networking and test a synthetic case first. Add up to 12 files totaling 24 MB. Text must be UTF-8 up to 24,000 bytes per file. PNG and JPEG limits are 8 MiB, 5,000 px per side and 8 MP.
 4. Review every preview. Click a finding to highlight its occurrences. Ignore a false positive only if it should remain in every file. Use Scan settings for manual terms, fields and operational details. Drag on an original screenshot to mask, click a manual box to remove it and redraw.
 5. Edit the bug report. Confirm review, verify and inspect the generated report. Copy or download explicitly. The report describes observations, never a confirmed reproduction. Inspect the extracted files before sharing.

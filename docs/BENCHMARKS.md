@@ -16,10 +16,10 @@ After transformation, 18/18 labeled values were absent from their respective out
 
 ## Timing and image quality
 
-- Fresh app setup including local public asset cache install and worker initialization took 6,404 ms. An offline reload and reinitialization measured from clicking Initialize took 2,857 ms. Neither measures public internet download speed. The model file alone is 108,952,255 bytes.
-- Eight inference calls on a loaded model took 94, 44, 86, 155, 104, 83, 98 and 38 ms in fixture order. The first includes first-inference overhead.
-- Three generated 1100 × 370 terminal PNGs took 787, 761 and 745 ms for OCR after initialization. A separate image check recovered the four target strings across the three screenshots using patterns on recognized text. The window controls became spurious letters and /v1/ became /vl/. During development OCR missed an email at another font size. Inspect screenshots manually.
-- Four-artifact package verification and construction including OCR rescan took 836 ms from the Verify click to the result dialog, excluding file download.
+- Fresh app setup including local public asset cache install and worker initialization took 6,385 ms. An offline reload and reinitialization measured from clicking Initialize took 2,848 ms. Neither measures public internet download speed. The model file alone is 108,952,255 bytes.
+- Eight inference calls on a loaded model took 65, 45, 88, 159, 98, 80, 95 and 37 ms in fixture order. The first includes first-inference overhead.
+- Three generated 1100 × 370 terminal PNGs took 765, 767 and 741 ms for OCR after initialization. A separate image check recovered the four target strings across the three screenshots using patterns on recognized text. The window controls became spurious letters and /v1/ became /vl/. During development OCR missed an email at another font size. Inspect screenshots manually.
+- Four-artifact package verification and construction including OCR rescan took 847 ms from the Verify click to the result dialog, excluding file download.
 
 ## Acceptance run
 

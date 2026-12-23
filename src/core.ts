@@ -87,7 +87,7 @@ const patterns: [string, RegExp][] = [
   ],
   [
     'SECRET',
-    /\b(?:authorization|proxy-authorization|cookie|set-cookie)["']?\s*[:=]\s*([^\r\n]+)/gi,
+    /\b(?:authorization|proxy-authorization|cookie|set-cookie)[ \t]*[:=][ \t]*([^\r\n]+)/gi,
   ],
   ['SECRET', /\b(?:Bearer|Basic)\s+([^\s"',;]+)/gi],
   [
@@ -231,7 +231,8 @@ export function detect(a: Artifact, opt = defaults) {
     if (n.type === 'property') {
       const [k, v] = n.children!
       visit(k)
-      visit(v, inherited || field(k.value, opt))
+      const localKind = field(k.value, opt)
+      visit(v, inherited === 'SECRET' ? inherited : localKind || inherited)
       return
     }
     if (n.children) {

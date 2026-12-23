@@ -150,3 +150,32 @@ test('a repeated AI name is protected even when only classified once', () => {
   const hits = resolve([a, file('User: Eva Rose')])
   expect(hits.map((h) => h.alias)).toEqual(['PERSON_001', 'PERSON_001'])
 })
+
+test('a sanitized JSON authorization field can pass the entire ZIP check', async () => {
+  const a = file(
+    '{"authorization":"Bearer fictionalExample123","status":403}',
+    true,
+  )
+  const hits = resolve([a])
+  expect(JSON.parse(replace(a.text, hits))).toEqual({
+    authorization: 'REMOVED_001',
+    status: 403,
+  })
+  await expect(
+    build([a], hits, [], [], 'deterministic'),
+  ).resolves.toHaveProperty('blob')
+})
+test('decoded JSON credential fields and embedded secret strings are checked', () => {
+  for (const raw of [
+    '{"auth\\u006frization":"plainExample"}',
+    '{"accounts":[{"token":"demo123"}]}',
+    '{"log":"Authorization: Bearer demo123"}',
+  ])
+    expect(() => verifyText(raw, [], true)).toThrow(/Credential/)
+})
+test('credentials take precedence inside a nested ID field', () => {
+  const a = file('{"user_id":{"password":"demoExample"}}', true)
+  const [hit] = resolve([a])
+  expect(hit.kind).toBe('SECRET')
+  expect(resolve([a], defaults, new Set([hit.id]))[0].ignored).toBe(false)
+})

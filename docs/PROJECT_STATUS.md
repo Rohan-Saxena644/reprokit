@@ -3,9 +3,10 @@
 - [x] Browser-local q8 English NER and OCR. Pinned asset downloads with checksums.
 - [x] File ingestion, hybrid detection, exact relationships, review, opaque PNG generation and manual masks.
 - [x] Review-gated report, verification, offline production workflow and local ZIP export.
-- [x] 22 unit/property cases, online request observation, offline Chromium tests, actual ZIP inspection and measurements. See BENCHMARKS.md and results.json.
+- [x] 25 unit/property cases, online request observation, offline Chromium tests, actual ZIP inspection and measurements. See BENCHMARKS.md and results.json.
 - [x] MIT license, third-party notices, screenshots, submission draft and silent 185-second H.264 recording. FFprobe found a single video stream. Static ZIP integrity check passed.
 - [x] Verified the three original commits reached the private GitHub repository. Added a manual GitHub Pages workflow. Tested the production build at both / and /reprokit/ in Chromium.
+- [x] Direct synthetic example launch, text-only examples, cross-file counts, JSON authorization regression tests and a cover image. Use docs/STORY.md for the public description and docs/DEVPOST.md as the submission guide.
 - [ ] Approval to change repository visibility and publish is pending. No Pages deployment has been verified. Run the hosted check from README.md after deployment.
 - [ ] YouTube upload, signed-in Devpost eligibility and submission require owner access and authorization.
 

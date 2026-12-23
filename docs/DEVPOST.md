@@ -1,30 +1,31 @@
-# ReproKit
+# ReproKit submission guide
 
-**Share the bug. Not the secrets.**
+## Devpost fields
 
-## Inspiration and problem
+**Project name** — ReproKit
 
-A maintainer asks for the failing request, response and terminal screenshot. You have all three, but one contains an authorization header, another contains a customer ID and the terminal shows an email. Deleting every identifier makes it hard to tell whether the artifacts describe the same request. Sending them to a hosted model adds another recipient before review.
+**Elevator pitch** — Share the bug. Not the secrets. ReproKit uses local AI to redact logs, JSON and screenshots while keeping related requests traceable across files.
 
-## What it does
+**Project story** — Paste [STORY.md](STORY.md) into the project description. The rest of this guide is for the submitter.
 
-ReproKit prepares a reviewed bug report and evidence ZIP in the browser. Import logs, JSON, configuration and screenshots. Review highlighted candidates or draw additional masks. Follow the same identity through multiple files. Include expected behavior, observations and your own steps. Inspect a report and download the package when ready. No account or API key is needed.
+**Built with** — TypeScript, React, Vite, Transformers.js, BERT, ONNX Runtime Web, Tesseract.js, WebAssembly, Web Workers, Canvas, Web Crypto, JSZip, Vitest, fast-check, Playwright.
 
-Try Failed API request. The application log and JSON response still agree on the request and user. The email disappears behind an opaque mask in a newly encoded PNG. The 403, missing scope and stack frames still explain where to investigate.
+**Try it out** — Open ReproKit in desktop Chromium and select Failed API request. The first run loads about 139 MB of public model and runtime assets. No account or API key is needed. Open Relationships, follow EMAIL_001, compare the 403 across files and inspect terminal.png. Review all previews, choose Review & verify, confirm review and download the ZIP. For a smaller demo select Text only first.
 
-## How it works
+**Source** — https://github.com/Rohan-Saxena644/reprokit
 
-React and TypeScript coordinate two local workers. Transformers.js runs quantized English BERT named entity recognition with ONNX Runtime Web on CPU. Tesseract.js locates text on screenshots. Contextual patterns and JSON parsing detect credentials and structured identifiers. A session registry resolves exact matches. Interval merging prevents overlapping edits from corrupting later offsets. Canvas re-encoding removes source layers. Verification reopens PNGs, checks mask pixels, repeats OCR, rescans text and constructs a ZIP with a timeline, review limitations and SHA-256 manifest.
+**Team** — Enter the actual contributors and their roles. Confirm eligibility and organizer declarations in your account.
 
-## Challenges and impact
+## Gallery
 
-The token classifier lacks direct character offsets, so we align WordPieces to the source. A database fixture exposed misleading organization predictions inside configuration identifiers. Filtering fragments and keeping human review central helped protect debugging context. OCR also changed a command character, reinforcing the need to inspect the visual result.
+Use [cover.png](screenshots/cover.png) for the project thumbnail. Suggested screenshot order and captions follow.
 
-The original contribution is integrating these established techniques around a shared review decision and an export that another developer can use. In eight synthetic text fixtures, rules found 11 of 18 labels and NER found seven. Together they found 18, with no extra values on that small set. Both repeated identities stayed consistent. A production Chromium run initialized from cached assets, scanned and exported with networking disabled. During a separate online processing window Playwright observed no network requests.
-
-## Responsible AI and next steps
-
-These are development fixtures, not a safety guarantee. Models miss names, OCR misses pixels and pseudonyms retain links. Review ignored findings, notes and the extracted output before sharing. The tool does not infer unobserved reproduction steps. Future work includes independently labeled evaluation data, multilingual OCR, better offset alignment and browser compatibility testing.
+1. [Workspace](screenshots/workspace.png) — The bearer token disappears while the 403 and stack trace remain.
+2. [AI findings](screenshots/local-ai.png) — Local BERT suggests a name and a location alongside rule-based credential detection.
+3. [Relationships](screenshots/relationships.png) — Follow one identity across the log, response and screenshot.
+4. [JSON](screenshots/linked-json.png) — The same aliases connect a valid JSON response to its request.
+5. [Screenshot](screenshots/screenshot.png) — Compare detected text with the opaque masks in the image preview.
+6. [Verification](screenshots/package.png) — Review the generated report and download a checked ZIP.
 
 ## Submission checklist
 
@@ -32,7 +33,7 @@ These are development fixtures, not a safety guarantee. Models miss names, OCR m
 - [Repository](https://github.com/Rohan-Saxena644/reprokit). Verify that judges can read it while signed out before submission.
 - Live link pending deployment. Use the manual Pages workflow in README.md or serve the extracted release/ReproKit-static.zip on a static HTTPS origin supporting a 109 MB asset. Test a fresh browser, verify MIME types, repeat the offline procedure in PRIVACY.md and check that the host injects no scripts. The event overview permits a video if no live demo is available.
 - Video link pending upload. Upload release/ReproKit.mp4 as a viewable YouTube video. Confirm the URL works signed out.
-- Upload screenshots from docs/screenshots in order of workspace, relationships, screenshot and package. Select the final URLs and submit before the deadline. No hosted result has been verified.
+- Use the gallery above. Open every submitted URL while signed out. No hosted result has been verified.
 
 ## YouTube upload copy
 

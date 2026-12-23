@@ -3,6 +3,7 @@ if (process.argv.includes('--film')) {
   process.exit(0)
 }
 import { preview, build } from 'vite'
+import { captureCover } from './cover.mjs'
 import { chromium } from 'playwright'
 import JSZip from 'jszip'
 import assert from 'node:assert/strict'
@@ -88,6 +89,7 @@ try {
   }
   await page.goto(origin + base)
   await shot('home')
+  if (!deployed && base === '/') await captureCover(page)
   const cold = await start()
   console.log('cold', cold)
   await click('Privacy')
@@ -102,13 +104,21 @@ try {
   await page.setViewportSize({ width: 1500, height: 930 })
   await click('headers.txt')
   await wait('Local AI')
+  await shot('local-ai')
   await click('terminal.png')
   await wait('OCR + Pattern')
   assert.match(await page.locator('.inspector').innerText(), /maya@example/)
   await shot('screenshot')
   await click('Relationships')
   await shot('relationships')
-  await click('Close')
+  await page
+    .locator('dialog')
+    .getByRole('button', { name: 'response.json' })
+    .first()
+    .click()
+  await page.locator('.findings .picked').waitFor()
+  await shot('linked-json')
+  assert.equal(await page.locator('.code mark.focus').count(), 2)
   await verify()
   await shot('package')
   await click('Close')
@@ -241,7 +251,7 @@ try {
   )
   for (const scenario of ['Database connection', 'Open-source bug']) {
     await page.reload()
-    await start()
+    // Direct launch must initialize both workers before running the example.
     await click(scenario)
     await wait('Review & verify')
     await click('terminal.png')
@@ -250,10 +260,15 @@ try {
   }
   await page.reload()
   await click('Text only')
+  await click('Failed API')
+  await wait('Review & verify')
+  assert.equal(await page.getByText('terminal.png', { exact: true }).count(), 0)
+  await verify()
+  await click('Close')
   await click('Paste text')
   await page.locator('textarea').fill('password=fake_password_921\\nHTTP 401')
   await click('Scan text')
-  await wait('REMOVED_001')
+  await wait('fake_password_921')
   await verify()
   await click('Close')
   await click('Clear session')

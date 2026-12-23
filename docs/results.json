@@ -1,14 +1,14 @@
 {
   "browser": "161.0.8219.4",
-  "coldMs": 6404,
-  "cachedMs": 2857,
-  "packageMs": 836,
+  "coldMs": 6385,
+  "cachedMs": 2848,
+  "packageMs": 847,
   "onlineRequests": [],
   "storage": {
     "keys": [
       "/index.html",
-      "/assets/index-C4clgiK_.css",
-      "/assets/index-DqoymbzN.js",
+      "/assets/index-BGsNAayz.css",
+      "/assets/index-Be6YUW-U.js",
       "/assets/ner.worker-DvDDREGw.js",
       "/local/eng.traineddata.gz",
       "/local/ort-wasm-simd-threaded.jsep.mjs",
@@ -72,18 +72,18 @@
     }
   },
   "ms": [
-    94,
-    44,
-    86,
-    155,
-    104,
-    83,
+    65,
+    45,
+    88,
+    159,
     98,
-    38
+    80,
+    95,
+    37
   ],
   "ocr": [
     {
-      "ms": 787,
+      "ms": 765,
       "text": "(NN J\n$ curl /vl/orders\nmaya@example.test\nHTTP 403 Forbidden\n10.24.7.125\n",
       "detected": [
         "maya@example.test",
@@ -91,14 +91,14 @@
       ]
     },
     {
-      "ms": 761,
+      "ms": 767,
       "text": "(NN J\n$ migrate --dev\ndb.internal\nERROR Connection refused\nCheck database port\n",
       "detected": [
         "db.internal"
       ]
     },
     {
-      "ms": 745,
+      "ms": 741,
       "text": "(NN J\n$ npm run build\nalex@example.test\nERROR Cannot load module\nExit code 1\n",
       "detected": [
         "alex@example.test"

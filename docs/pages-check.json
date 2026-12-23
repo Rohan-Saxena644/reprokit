@@ -1,14 +1,14 @@
 {
   "browser": "161.0.8219.4",
-  "coldMs": 6423,
-  "cachedMs": 2859,
+  "coldMs": 5900,
+  "cachedMs": 2862,
   "packageMs": 853,
   "onlineRequests": [],
   "storage": {
     "keys": [
       "/reprokit/index.html",
-      "/reprokit/assets/index-C4clgiK_.css",
-      "/reprokit/assets/index-DqoymbzN.js",
+      "/reprokit/assets/index-BGsNAayz.css",
+      "/reprokit/assets/index-Be6YUW-U.js",
       "/reprokit/assets/ner.worker-DvDDREGw.js",
       "/reprokit/local/eng.traineddata.gz",
       "/reprokit/local/ort-wasm-simd-threaded.jsep.mjs",

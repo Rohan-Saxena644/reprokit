@@ -1,5 +1,5 @@
 import JSZip from 'jszip'
-import { type Artifact, type Finding, replace, scan, jsonTree } from './core'
+import { type Artifact, type Finding, replace, scan, detect } from './core'
 import { type Box, readImage } from './local'
 import { render, png } from './artifacts'
 export const prompts = [
@@ -22,7 +22,12 @@ function protectedValues(h: Finding) {
   return values
 }
 export function verifyText(s: string, hits: Finding[], json = false) {
-  if (json) jsonTree(s)
+  // Inspect decoded JSON fields instead of treating a JSON line as a header.
+  const candidates = json
+    ? detect({ text: s, ext: 'json', name: '', bytes: 0, ai: [] }).filter(
+        (h) => h.method === 'JSON',
+      )
+    : scan(s)
   const texts = [s]
   if (json)
     JSON.parse(s, (k, v) => {
@@ -30,6 +35,9 @@ export function verifyText(s: string, hits: Finding[], json = false) {
       if (typeof v === 'string') texts.push(v)
       return v
     })
+  // Scan each decoded string separately. Escapes in timeline entries can
+  // otherwise enlarge a single match to the entire JSON scalar.
+  if (json) for (const text of texts.slice(1)) candidates.push(...scan(text))
   const decoded = texts.join('\n')
   for (const h of hits) {
     if (h.ignored) continue
@@ -49,12 +57,10 @@ export function verifyText(s: string, hits: Finding[], json = false) {
       )
   }
   if (
-    texts.some((t) =>
-      scan(t).some(
-        (h) =>
-          h.kind === 'SECRET' &&
-          !/^(?:Bearer |Basic )?REMOVED_\d+$/i.test(h.value.trim()),
-      ),
+    candidates.some(
+      (h) =>
+        h.kind === 'SECRET' &&
+        !/^(?:Bearer |Basic )?REMOVED_\d+$/i.test(h.value.trim()),
     )
   )
     throw Error(

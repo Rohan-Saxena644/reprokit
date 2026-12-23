@@ -47,7 +47,14 @@ import { build, prompts, verifyText } from './package'
 import './style.css'
 
 const icons = { json: Braces, log: Terminal, txt: FileText, png: Image }
-const title = (s: string) => s[0] + s.slice(1).toLowerCase()
+const title = (s: string) =>
+  s === 'IP'
+    ? 'IP address'
+    : s === 'ORG'
+      ? 'Organization'
+      : s === 'POSSIBLE'
+        ? 'Possible secret'
+        : s[0] + s.slice(1).toLowerCase()
 function clear() {
   stop()
   document.querySelectorAll('input,textarea').forEach((el) => {
@@ -407,10 +414,25 @@ function App() {
     own = hits.filter((h) => h.file === current),
     extra = manual[current] ?? []
   const grouped = [...new Map(hits.map((h) => [h.id, h])).values()]
-  const links = grouped.filter(
-    (h) =>
-      new Set(hits.filter((x) => x.id === h.id).map((x) => x.file)).size > 1,
-  )
+  const locations = new Map<string, Set<number>>()
+  for (const h of hits) {
+    if (!locations.has(h.id)) locations.set(h.id, new Set())
+    locations.get(h.id)!.add(h.file)
+  }
+  const links = grouped.filter((h) => locations.get(h.id)!.size > 1)
+  useEffect(() => {
+    // Follow the same occurrence across both panes and the file inspector.
+    for (const pane of document.querySelectorAll('.code, .findings')) {
+      const target = pane.querySelector('mark.focus, section.picked')
+      if (target) {
+        const box = target.getBoundingClientRect(),
+          viewport = pane.getBoundingClientRect()
+        if (box.top < viewport.top || box.bottom > viewport.bottom)
+          pane.scrollTop +=
+            box.top - viewport.top - (viewport.height - box.height) / 2
+      } else if (!selected) pane.scrollTop = 0
+    }
+  }, [current, selected])
   const count = hits.filter((h) => !h.ignored).length + manual.flat().length
   function reset() {
     finish(undefined)
@@ -442,7 +464,7 @@ function App() {
       work('')
     }
   }
-  async function load() {
+  async function load(sampleIndex?: number) {
     setMode('Models downloading')
     await task('Loading local models', async () => {
       try {
@@ -480,6 +502,7 @@ function App() {
           'Model setup failed. Check local assets or use deterministic text mode.',
         )
       }
+      if (sampleIndex !== undefined) await importEvidence(sampleIndex, true)
     })
   }
   useEffect(() => {
@@ -498,26 +521,32 @@ function App() {
     if (!ready || busy) return
     reset()
     open('')
-    void task('Preparing evidence', async () => {
-      const incoming = typeof list === 'number' ? await example(list) : list
-      if (
-        files.length + incoming.length > 12 ||
-        files.reduce((s, f) => s + f.bytes, 0) +
-          incoming.reduce((s, f) => s + f.size, 0) >
-          24000000
-      )
-        throw Error('Session limit is 12 artifacts and 24 MB.')
-      const all = [...files]
-      for (const [i, f] of incoming.entries()) {
-        work('Scanning ' + (i + 1) + ' of ' + incoming.length + ' · ' + f.name)
-        all.push(await ingest(f, full))
-      }
-      resolve(all, opt, ignored)
-      save(all)
-      change(files.length)
-      write('')
-      label(typeof list === 'number' ? 'Synthetic · ' + examples[list][0] : '')
-    })
+    void task('Preparing evidence', () => importEvidence(list, full))
+  }
+  async function importEvidence(list: File[] | number, withAI: boolean) {
+    const incoming =
+      typeof list === 'number'
+        ? (await example(list)).filter(
+            (f) => withAI || !f.name.endsWith('.png'),
+          )
+        : list
+    if (
+      files.length + incoming.length > 12 ||
+      files.reduce((s, f) => s + f.bytes, 0) +
+        incoming.reduce((s, f) => s + f.size, 0) >
+        24000000
+    )
+      throw Error('Session limit is 12 artifacts and 24 MB.')
+    const all = [...files]
+    for (const [i, f] of incoming.entries()) {
+      work('Scanning ' + (i + 1) + ' of ' + incoming.length + ' · ' + f.name)
+      all.push(await ingest(f, withAI))
+    }
+    resolve(all, opt, ignored)
+    save(all)
+    change(files.length)
+    write('')
+    label(typeof list === 'number' ? 'Synthetic · ' + examples[list][0] : '')
   }
   async function verify() {
     await task('Verifying generated artifacts', async () => {
@@ -643,7 +672,7 @@ function App() {
               >
                 Text only
               </button>
-              <button className="primary" onClick={load}>
+              <button className="primary" onClick={() => load()}>
                 Initialize models <ArrowRight />
               </button>
             </section>
@@ -668,22 +697,26 @@ function App() {
           <div className="row section">
             <h3>Try a synthetic example</h3>
             <span>
-              {ready
+              {full
                 ? 'Runs the same scanner as your files'
-                : 'Initialize models to include screenshots'}
+                : ready
+                  ? 'Text only · Screenshots excluded'
+                  : 'Selecting an example loads the models first (139 MB)'}
             </span>
           </div>
           <section className="examples">
             {examples.map(([name, desc], i) => {
               const Icon = [Terminal, Database, GitBranch][i]
               return (
-                <button key={name} disabled={!full} onClick={() => add(i)}>
+                <button key={name} onClick={() => (ready ? add(i) : load(i))}>
                   <span className={'tile t' + i}>
                     <Icon />
                   </span>
                   <ChevronRight />
                   <strong>{name}</strong>
-                  <span>{desc}</span>
+                  <span>
+                    {ready && !full ? 'Text only · No screenshot' : desc}
+                  </span>
                 </button>
               )
             })}
@@ -890,6 +923,7 @@ function App() {
                                   ? 'Protect across files'
                                   : 'Ignore across files'
                             }
+                            aria-pressed={!h.ignored}
                             disabled={locked}
                             className={h.ignored ? '' : 'checked'}
                             onClick={() => {
@@ -917,7 +951,9 @@ function App() {
                               ? 'Opaque mask'
                               : h.alias}
                           <span>
-                            ×{hits.filter((x) => x.id === h.id).length}
+                            {locations.get(h.id)!.size > 1
+                              ? locations.get(h.id)!.size + ' files'
+                              : '×' + own.filter((x) => x.id === h.id).length}
                           </span>
                         </div>
                       </section>
@@ -1097,7 +1133,7 @@ function App() {
                     <code>{h.value}</code>
                     {files.map(
                       (f, i) =>
-                        hits.some((x) => x.file === i && x.id === h.id) && (
+                        locations.get(h.id)!.has(i) && (
                           <button
                             key={i}
                             onClick={() => {
@@ -1162,7 +1198,9 @@ function App() {
                 ))}
                 <p>
                   Ignored values remain visible. Detection can miss secrets and
-                  identifying details. OCR cannot verify every pixel.
+                  identifying details.{' '}
+                  {files.some((f) => f.image) &&
+                    'Inspect each screenshot for missed pixels.'}
                 </p>
                 <label className="check">
                   <input
