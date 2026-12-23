@@ -4,7 +4,7 @@
   "description": "Local debugging evidence sanitizer",
   "scripts": {
     "test": "vitest run",
-    "build": "tsc --noEmit && vite build && node scripts/sw.mjs && node scripts/notices.mjs",
+    "build": "tsc --noEmit && vite build --base ./ && node scripts/sw.mjs && node scripts/notices.mjs",
     "assets": "bash scripts/assets.sh",
     "dev": "vite",
     "preview": "vite preview",

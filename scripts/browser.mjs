@@ -9,9 +9,27 @@ import assert from 'node:assert/strict'
 import { mkdirSync, writeFileSync, readFileSync, rmSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 mkdirSync('release', { recursive: true })
-const server = await preview({
-  preview: { host: '127.0.0.1', port: 4173, strictPort: true },
-})
+const deployed = process.env.REPROKIT_URL
+const base = deployed
+  ? new URL(deployed).pathname
+  : process.argv.includes('--pages')
+    ? '/reprokit/'
+    : '/'
+const origin = deployed ? new URL(deployed).origin : 'http://127.0.0.1:4173'
+if (!base.endsWith('/')) throw Error('Use a site URL ending in /')
+if (base !== '/' && process.argv.includes('--bench'))
+  throw Error('Benchmark on the local root build.')
+if (
+  deployed &&
+  (process.argv.includes('--bench') || !origin.startsWith('https://'))
+)
+  throw Error('Hosted checks require HTTPS and no --bench.')
+const server = deployed
+  ? undefined
+  : await preview({
+      base,
+      preview: { host: '127.0.0.1', port: 4173, strictPort: true },
+    })
 const browser = await chromium.launch()
 let page
 try {
@@ -19,7 +37,6 @@ try {
     viewport: { width: 1500, height: 930 },
   })
   page = await ctx.newPage()
-  const origin = 'http://127.0.0.1:4173'
   let auditing = false
   const requests = [],
     errors = []
@@ -42,9 +59,14 @@ try {
   const btn = (name) => page.getByRole('button', { name }).first()
   const click = async (name) => btn(name).click({ timeout: 7000 })
   const wait = async (t) =>
-    page.getByText(t, { exact: false }).first().waitFor({ timeout: 60000 })
+    page
+      .getByText(t, { exact: false })
+      .first()
+      .waitFor({ timeout: deployed ? 240000 : 60000 })
   const shot = (name) =>
-    page.screenshot({ path: 'docs/screenshots/' + name + '.png' })
+    deployed || base !== '/'
+      ? undefined
+      : page.screenshot({ path: 'docs/screenshots/' + name + '.png' })
   const start = async () => {
     const t = Date.now()
     await click('Initialize models')
@@ -58,13 +80,13 @@ try {
     await click('Verify package')
     await page
       .locator('dialog .processing')
-      .waitFor({ state: 'hidden', timeout: 60000 })
+      .waitFor({ state: 'hidden', timeout: deployed ? 240000 : 60000 })
     if (await page.locator('dialog .alert').count())
       throw Error(await page.locator('dialog').innerText())
     await wait('Verified package')
     return Date.now() - t
   }
-  await page.goto(origin)
+  await page.goto(origin + base)
   await shot('home')
   const cold = await start()
   console.log('cold', cold)
@@ -211,7 +233,11 @@ try {
   assert.equal(storage.local + storage.session + storage.db.length, 0)
   assert(
     storage.keys.length > 10 &&
-      storage.keys.every((k) => /^\/(?:local\/|assets\/|index\.html)/.test(k)),
+      storage.keys.every(
+        (k) =>
+          k.startsWith(base) &&
+          /^(?:local\/|assets\/|index\.html$)/.test(k.slice(base.length)),
+      ),
   )
   for (const scenario of ['Database connection', 'Open-source bug']) {
     await page.reload()
@@ -268,6 +294,11 @@ try {
     }
     writeFileSync('docs/results.json', JSON.stringify(results, null, 2) + '\n')
   }
+  if (deployed || base !== '/')
+    writeFileSync(
+      deployed ? 'release/hosted-check.json' : 'release/pages-check.json',
+      JSON.stringify({ ...results, site: origin + base }, null, 2) + '\n',
+    )
   console.log(results)
 } catch (e) {
   console.error(e)
@@ -275,5 +306,5 @@ try {
   process.exitCode = 1
 } finally {
   await browser.close()
-  server.httpServer.close()
+  server?.httpServer.close()
 }

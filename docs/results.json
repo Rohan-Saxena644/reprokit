@@ -1,15 +1,15 @@
 {
   "browser": "161.0.8219.4",
-  "coldMs": 6412,
-  "cachedMs": 2877,
-  "packageMs": 852,
+  "coldMs": 6404,
+  "cachedMs": 2857,
+  "packageMs": 836,
   "onlineRequests": [],
   "storage": {
     "keys": [
       "/index.html",
       "/assets/index-C4clgiK_.css",
-      "/assets/index-D2Ul6g44.js",
-      "/assets/ner.worker-BXcyYP2g.js",
+      "/assets/index-DqoymbzN.js",
+      "/assets/ner.worker-DvDDREGw.js",
       "/local/eng.traineddata.gz",
       "/local/ort-wasm-simd-threaded.jsep.mjs",
       "/local/ort-wasm-simd-threaded.jsep.wasm",
@@ -72,18 +72,18 @@
     }
   },
   "ms": [
-    65,
-    43,
-    87,
-    159,
-    103,
-    82,
-    97,
+    94,
+    44,
+    86,
+    155,
+    104,
+    83,
+    98,
     38
   ],
   "ocr": [
     {
-      "ms": 764,
+      "ms": 787,
       "text": "(NN J\n$ curl /vl/orders\nmaya@example.test\nHTTP 403 Forbidden\n10.24.7.125\n",
       "detected": [
         "maya@example.test",
@@ -91,7 +91,7 @@
       ]
     },
     {
-      "ms": 760,
+      "ms": 761,
       "text": "(NN J\n$ migrate --dev\ndb.internal\nERROR Connection refused\nCheck database port\n",
       "detected": [
         "db.internal"

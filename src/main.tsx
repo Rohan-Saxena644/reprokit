@@ -449,7 +449,7 @@ function App() {
         if (import.meta.env.PROD && 'serviceWorker' in navigator) {
           try {
             work('Downloading or checking offline assets')
-            const reg = await navigator.serviceWorker.register('/sw.js')
+            const reg = await navigator.serviceWorker.register('./sw.js')
             if (!reg.active)
               await new Promise<void>((ok, no) => {
                 const w = reg.installing ?? reg.waiting

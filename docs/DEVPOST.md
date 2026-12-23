@@ -28,11 +28,26 @@ These are development fixtures, not a safety guarantee. Models miss names, OCR m
 
 ## Submission checklist
 
-- [Official schedule](https://slayy-hacks.devpost.com/details/dates) shows submissions closing Dec 25, 2026 at 5 pm EST, equivalent to Dec 26 at 3:30 am IST. The [overview](https://slayy-hacks.devpost.com/) also contains older December 7 dates. Recheck the signed-in submission form and eligibility immediately before publication.
-- Repository link pending publication. Create a public repository and push main after reviewing author details, notices and competition rules.
-- Live link pending deployment. Serve the extracted release/ReproKit-static.zip from the root of a dedicated static HTTPS origin supporting a 109 MB asset. Test a fresh browser, verify MIME types, repeat the offline procedure in PRIVACY.md and check that the host injects no scripts. The event overview permits a video if no live demo is available.
+- [Official schedule](https://slayy-hacks.devpost.com/details/dates) shows submissions closing Dec 25, 2026 at 5 pm EST, equivalent to Dec 26 at 3:30 am IST. The [overview](https://slayy-hacks.devpost.com/) also contains older December 7 dates. The [rules](https://slayy-hacks.devpost.com/rules) also mention December 7. Recheck the signed-in submission form, eligibility, team details and the displayed deadline immediately before submission.
+- [Repository](https://github.com/Rohan-Saxena644/reprokit). Verify that judges can read it while signed out before submission.
+- Live link pending deployment. Use the manual Pages workflow in README.md or serve the extracted release/ReproKit-static.zip on a static HTTPS origin supporting a 109 MB asset. Test a fresh browser, verify MIME types, repeat the offline procedure in PRIVACY.md and check that the host injects no scripts. The event overview permits a video if no live demo is available.
 - Video link pending upload. Upload release/ReproKit.mp4 as a viewable YouTube video. Confirm the URL works signed out.
 - Upload screenshots from docs/screenshots in order of workspace, relationships, screenshot and package. Select the final URLs and submit before the deadline. No hosted result has been verified.
+
+## YouTube upload copy
+
+**ReproKit | Share the bug. Not the secrets. | SLAY HACKS 2026**
+
+A failing API request can expose credentials, customer identities and private infrastructure. This silent walkthrough shows how ReproKit uses local BERT inference, Tesseract OCR and structured secret scanning to turn synthetic evidence into a reviewed ZIP. Watch the same request survive across a log and JSON, then see the app reload offline and export. Review every result before sharing.
+
+- 0:00 The debugging problem
+- 0:20 Local AI and OCR
+- 0:45 Detection and review
+- 1:15 Cross-file relationships
+- 1:50 Offline demonstration
+- 2:15 Verify and export
+- 2:40 Benchmark and architecture
+- 2:55 ReproKit
 
 ## Silent demo storyboard
 

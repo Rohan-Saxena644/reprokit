@@ -5,8 +5,10 @@
 - [x] Review-gated report, verification, offline production workflow and local ZIP export.
 - [x] 22 unit/property cases, online request observation, offline Chromium tests, actual ZIP inspection and measurements. See BENCHMARKS.md and results.json.
 - [x] MIT license, third-party notices, screenshots, submission draft and silent 185-second H.264 recording. FFprobe found a single video stream. Static ZIP integrity check passed.
-- [ ] External publication, final hosted acceptance and actual submission require the owner's accounts and authorization.
+- [x] Verified the three original commits reached the private GitHub repository. Added a manual GitHub Pages workflow. Tested the production build at both / and /reprokit/ in Chromium.
+- [ ] Approval to change repository visibility and publish is pending. No Pages deployment has been verified. Run the hosted check from README.md after deployment.
+- [ ] YouTube upload, signed-in Devpost eligibility and submission require owner access and authorization.
 
-The local outputs release/ReproKit.mp4, release/ReproKit-static.zip and release/example.zip are intentionally ignored. Follow README.md to rebuild. Run bash scripts/release.sh after the production tests to archive dist. The .gitignore also excludes downloaded weights. Use a dedicated HTTPS root or localhost. The project is static and has no server-side inference.
+The local outputs release/ReproKit.mp4, release/ReproKit-static.zip and release/example.zip are intentionally ignored. Follow README.md to rebuild. Run bash scripts/release.sh after the production tests to archive dist. The .gitignore also excludes downloaded weights. Run bash scripts/submission.sh to assemble release/ReproKit-submission.zip. Use an HTTPS directory ending in a slash or localhost. The project is static and has no server-side inference.
 
 Limitations include English-only NLP, imperfect OCR and token alignment, exact grouping, conservative export blocking, single tested browser and small development fixtures. No WebGPU, desktop client or generative model. Verification cannot prove anonymity. Test additional browsers and noisy captures next. Recheck current Devpost eligibility and deadline before publication.

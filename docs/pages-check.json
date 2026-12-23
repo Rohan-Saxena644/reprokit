@@ -1,0 +1,29 @@
+{
+  "browser": "161.0.8219.4",
+  "coldMs": 6423,
+  "cachedMs": 2859,
+  "packageMs": 853,
+  "onlineRequests": [],
+  "storage": {
+    "keys": [
+      "/reprokit/index.html",
+      "/reprokit/assets/index-C4clgiK_.css",
+      "/reprokit/assets/index-DqoymbzN.js",
+      "/reprokit/assets/ner.worker-DvDDREGw.js",
+      "/reprokit/local/eng.traineddata.gz",
+      "/reprokit/local/ort-wasm-simd-threaded.jsep.mjs",
+      "/reprokit/local/ort-wasm-simd-threaded.jsep.wasm",
+      "/reprokit/local/tesseract-core-lstm.wasm.js",
+      "/reprokit/local/worker.min.js",
+      "/reprokit/local/ner/config.json",
+      "/reprokit/local/ner/tokenizer.json",
+      "/reprokit/local/ner/tokenizer_config.json",
+      "/reprokit/local/ner/onnx/model_quantized.onnx"
+    ],
+    "db": [],
+    "local": 0,
+    "session": 0
+  },
+  "offline": true,
+  "site": "http://127.0.0.1:4173/reprokit/"
+}

@@ -31,7 +31,9 @@ export function classify(text: string | null, progress?: (p: number) => void) {
           : data.result
             ? resolve(data.result)
             : progress?.(data.progress)
-      ner.postMessage(text)
+      ner.postMessage(
+        text ?? { assetPath: new URL('./local/', document.baseURI).pathname },
+      )
     }),
     180000,
   )
@@ -43,7 +45,7 @@ export async function init(progress: (p: number) => void) {
   })
   await classify(null, progress)
   if (epoch !== version) throw Error('Canceled')
-  const root = location.origin + '/local/'
+  const root = new URL('./local/', document.baseURI).href
   const worker = await timed(
     createWorker('eng', OEM.LSTM_ONLY, {
       workerPath: root + 'worker.min.js',

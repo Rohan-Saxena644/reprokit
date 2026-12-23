@@ -34,12 +34,24 @@ npm test
 npx playwright install chromium
 npm run build
 npm run browser -- --bench
+npm run browser -- --pages
+bash scripts/release.sh
 npm run browser -- --film
 bash scripts/edit.sh
 ```
 
 Run commands in order. Use a desktop with enough RAM for Chromium. The last two steps take several minutes and need executable FFmpeg binaries, installed by npm on supported platforms. Browser tests overwrite synthetic screenshots and release/example.zip. Benchmarks write docs/results.json. The film records genuine UI interactions using those results. See [submission guide](docs/DEVPOST.md).
 
-Deploy the contents of dist at a dedicated HTTPS origin root, or serve locally on loopback. Support WASM MIME types and single files of at least 109 MB. Serve .gz as raw bytes without automatic Content-Encoding decompression. Set Cache-Control for sw.js to no-cache. Avoid third-party scripts, host analytics and HTML fallback rewrites for missing assets. Run offline and network tests again on the final origin. File URLs and subpath hosting are unsupported.
+## Hosting
+
+Extract release/ReproKit-static.zip to an HTTPS directory or serve dist on loopback. A dedicated origin is preferable because other apps on the same origin share storage permissions. Use a directory URL ending with a slash. The same build supports both / and /reprokit/. Support WASM MIME types and single files of at least 109 MB. Serve .gz as raw bytes without automatic Content-Encoding decompression. Set Cache-Control for sw.js to no-cache. Avoid third-party scripts, host analytics and HTML fallback rewrites for missing assets. Run offline and network tests again on the final origin. File URLs are unsupported.
+
+For GitHub Pages, use Settings → Pages → GitHub Actions, then Actions → Publish ReproKit → Run workflow on main. The manual workflow downloads and verifies the pinned assets on the runner, then deploys dist without committing model binaries. Check the published site with the following command, substituting the site URL shown on the deployment. Only synthetic inputs are used.
+
+```sh
+REPROKIT_URL=https://your-account.github.io/reprokit/ npm run browser
+```
+
+A passing run records release/hosted-check.json. The --pages flag tests the subdirectory locally and does not deploy.
 
 [Architecture](docs/ARCHITECTURE.md) · [Learning guide](docs/LEARNING_GUIDE.md) · [Differentiation](docs/DIFFERENTIATION.md) · [Project status](docs/PROJECT_STATUS.md)

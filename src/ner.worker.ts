@@ -6,10 +6,8 @@ import {
 env.allowRemoteModels = false
 env.allowLocalModels = true
 env.useBrowserCache = false
-env.localModelPath = '/local/'
 Object.assign(env.backends.onnx.wasm!, {
   numThreads: 1,
-  wasmPaths: location.origin + '/local/',
 })
 let model: TokenClassificationPipeline
 const kinds: Record<string, string> = {
@@ -71,7 +69,11 @@ async function infer(text: string) {
 }
 self.onmessage = async ({ data }) => {
   try {
-    if (data === null) {
+    if (typeof data !== 'string') {
+      const root = new URL(data.assetPath, location.origin)
+      if (root.origin !== location.origin) throw Error('Invalid model origin')
+      env.localModelPath = root.pathname
+      env.backends.onnx.wasm!.wasmPaths = root.href
       model = await (
         pipeline as unknown as (
           task: string,
@@ -93,7 +95,7 @@ self.onmessage = async ({ data }) => {
       postMessage({ result: [] })
     } else postMessage({ result: await infer(data) })
   } catch (e) {
-    if (data === null) console.error(e)
+    if (typeof data !== 'string') console.error(e)
     postMessage({ error: true })
   }
 }
