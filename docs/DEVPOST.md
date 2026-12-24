@@ -32,7 +32,7 @@ Use [cover.png](screenshots/cover.png) for the project thumbnail. Suggested scre
 - [Official schedule](https://slayy-hacks.devpost.com/details/dates) shows submissions closing Dec 25, 2026 at 5 pm EST, equivalent to Dec 26 at 3:30 am IST. The [overview](https://slayy-hacks.devpost.com/) also contains older December 7 dates. The [rules](https://slayy-hacks.devpost.com/rules) also mention December 7. Recheck the signed-in submission form, eligibility, team details and the displayed deadline immediately before submission.
 - [Repository](https://github.com/Rohan-Saxena644/reprokit). Verify that judges can read it while signed out before submission.
 - Live link pending deployment. Use the manual Pages workflow in README.md or serve the extracted release/ReproKit-static.zip on a static HTTPS origin supporting a 109 MB asset. Test a fresh browser, verify MIME types, repeat the offline procedure in PRIVACY.md and check that the host injects no scripts. The event overview permits a video if no live demo is available.
-- Video link pending upload. Upload release/ReproKit.mp4 as a viewable YouTube video. Confirm the URL works signed out.
+- Video link pending upload. Upload release/ReproKit.mp4 as a viewable YouTube video. Use release/ReproKit-thumbnail.jpg for the widescreen thumbnail. English subtitles are burned in. The optional matching release/ReproKit.srt is provided for accessibility. Check the URL signed out.
 - Use the gallery above. Open every submitted URL while signed out. No hosted result has been verified.
 
 ## YouTube upload copy
@@ -47,7 +47,7 @@ A failing API request can expose credentials, customer identities and private in
 - 1:15 Cross-file relationships
 - 1:50 Offline demonstration
 - 2:15 Verify and export
-- 2:40 Benchmark and architecture
+- 2:40 Architecture and benchmark
 - 2:55 ReproKit
 
 ## Silent demo storyboard
@@ -55,12 +55,14 @@ A failing API request can expose credentials, customer identities and private in
 | Time | Evidence |
 | --- | --- |
 | 0:00–0:20 | Fictional checkout log |
-| 0:20–0:45 | Cached initialization, privacy inspector and import |
+| 0:20–0:45 | Local model initialization, privacy inspector and synthetic import |
 | 0:45–1:15 | NER, credential removal, OCR and manual review |
-| 1:15–1:50 | Shared aliases, preserved 403 and user-entered steps |
-| 1:50–2:15 | Browser offline, reload and real inference |
+| 1:15–1:50 | Shared aliases, preserved 403, permission and stack frame |
+| 1:50–2:15 | Browser offline, reload, real inference and reproduction notes |
 | 2:15–2:40 | Verification and extracted ZIP files |
 | 2:40–2:55 | Architecture and measured benchmark scores |
 | 2:55–3:05 | Closing |
 
-scripts/film.mjs records Playwright footage and renders title cards using real fixtures, extracted ZIP entries and benchmark data. scripts/edit.sh burns scripts/demo.srt into the frame and removes audio. docs/video-probe.json records the stream inspection. The film predates final wording and verification hardening. Its demonstrated workflow and F1 scores were rechecked.
+The 1080p silent cut shows a synthetic checkout in the production app. It uses time-edited Playwright captures, close-ups, cursor highlights and explanatory graphics. The footage is edited for readability. Refer to [BENCHMARKS.md](BENCHMARKS.md) for measured timings.
+
+The offline session starts fresh. The reproduction note entered after reloading is checked in the downloaded README. The JSON and PNG in the export sequence come from that same ZIP. The final chart uses [results.json](results.json). The video includes no user inputs other than synthetic fixtures.

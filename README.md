@@ -38,9 +38,10 @@ npm run browser -- --pages
 bash scripts/release.sh
 npm run browser -- --film
 bash scripts/edit.sh
+bash scripts/submission.sh
 ```
 
-Run commands in order. Use a desktop with enough RAM for Chromium. The last two steps take several minutes and need executable FFmpeg binaries, installed by npm on supported platforms. Browser tests overwrite synthetic screenshots and release/example.zip. Benchmarks write docs/results.json. The film records genuine UI interactions using those results. See [submission guide](docs/DEVPOST.md).
+Run commands in order. Use a desktop with enough RAM for Chromium. Recording and editing need executable FFmpeg binaries, installed by npm on supported platforms. For the reference typography install Liberation Sans and Liberation Mono. Browser tests overwrite synthetic screenshots and release/example.zip. Benchmarks write docs/results.json. The film uses Playwright to record a synthetic session and high-resolution interaction frames in release/take. The renderer creates camera moves, focus outlines, cursor cues and open captions at 1080p30. To inspect selected frames before encoding, run `node scripts/render-film.mjs 54 79 114 147` after capture. The editor fully decodes the candidate and checks its stream count, duration and frame count before replacing the MP4. It also copies the ZIP from the recording to release/example.zip. See [submission guide](docs/DEVPOST.md).
 
 ## Hosting
 

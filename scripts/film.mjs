@@ -1,195 +1,269 @@
+// Only record a new browser profile with ReproKit's own synthetic checkout.
 import { preview } from 'vite'
 import { chromium } from 'playwright'
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+import assert from 'node:assert/strict'
 import JSZip from 'jszip'
-const data = JSON.parse(readFileSync('docs/results.json'))
-if (!data.offline || data.onlineRequests.length)
-  throw Error('Check privacy test first')
+
+const results = JSON.parse(readFileSync('docs/results.json'))
+assert(results.offline && !results.onlineRequests.length)
+const dir = 'release/take/'
+mkdirSync(dir, { recursive: true })
 const server = await preview({
   preview: { host: '127.0.0.1', port: 4173, strictPort: true },
 })
 const browser = await chromium.launch()
-mkdirSync('release/raw', { recursive: true })
+const origin = 'http://127.0.0.1:4173/'
+const metadata = { frames: {}, sequences: {}, browser: browser.version() }
 try {
-  const size = { width: 1440, height: 820 }
+  const viewport = { width: 1500, height: 930 }
   const ctx = await browser.newContext({
-    viewport: size,
-    recordVideo: { dir: 'release/raw', size },
+    viewport,
+    deviceScaleFactor: 2,
+    recordVideo: { dir: dir + 'raw', size: viewport },
   })
-  const p = await ctx.newPage(),
-    video = p.video(),
-    start = Date.now()
-  const at = async (n) => {
-    console.log(n, Math.round((Date.now() - start) / 1000))
-    await p.waitForTimeout(Math.max(0, n * 1000 - Date.now() + start))
+  const p = await ctx.newPage()
+  const video = p.video()
+  const external = []
+  ctx.on('request', (r) => {
+    if (!r.url().startsWith(origin) && !r.url().startsWith('blob:'))
+      external.push(new URL(r.url()).origin)
+  })
+  const btn = (name) => p.getByRole('button', { name }).first()
+  const click = (name) => btn(name).click({ timeout: 8000 })
+  const wait = (text) => p.getByText(text).first().waitFor({ timeout: 60000 })
+  const mark = (column, value) =>
+    p
+      .locator('.code')
+      .nth(column)
+      .locator('mark')
+      .filter({ hasText: value })
+      .first()
+  const box = async (locator) => {
+    const b = await locator.boundingBox()
+    assert(b, 'Film target must be visible')
+    return [b.x, b.y, b.width, b.height]
   }
-  const click = async (name) => {
-    const b = p.getByRole('button', { name }).first()
-    await b.hover()
-    await p.waitForTimeout(240)
-    await b.click()
+  // Device-scale frames allow legible close-ups. Also retain the unedited,
+  // continuously recorded WebM for comparison with the cut.
+  const capture = async (id, targets = {}, clip) => {
+    const regions = {}
+    for (const [key, locator] of Object.entries(targets))
+      regions[key] = Array.isArray(locator) ? locator : await box(locator)
+    await p.screenshot({ path: dir + id + '.png', clip, timeout: 15000 })
+    metadata.frames[id] = { regions, clip }
   }
-  const card = async (
-    title,
-    content,
-    tag = 'REPROKIT   /   SYNTHETIC FIXTURE',
-  ) => {
-    await p.setContent(
-      '<style>body{background:radial-gradient(ellipse at 80% 0,#163938,#0b121b 65%);color:#ecfaff;padding:6% 10%;font:26px Arial}h1{letter-spacing:-2px;font-size:54px}b{color:#67ebbb;font:600 22px monospace}pre{font:25px/1.65 monospace;white-space:pre-wrap;color:#bcd2de}</style><b></b><h1></h1><pre></pre>',
+  const series = async (key, i, clip) => {
+    const id = key + '-' + i
+    await capture(id, {}, clip)
+    ;(metadata.sequences[key] ??= []).push(id)
+  }
+  const recordLoad = async (name, button, expected) => {
+    await click(button)
+    for (
+      let i = 0;
+      i < 90 && (await p.locator('dialog .processing').count());
+      i++
     )
-    await p.evaluate(
-      ([title, content, tag]) => {
-        document.querySelector('b').textContent = tag
-        document.querySelector('h1').textContent = title
-        document.querySelector('pre').textContent = content
-      },
-      [title, content, tag],
-    )
+      await series(name, i, { x: 400, y: 300, width: 700, height: 330 })
+    await wait(expected)
+    console.log(name, metadata.sequences[name]?.length, 'captured frames')
   }
-  const origin = 'http://127.0.0.1:4173'
   await p.goto(origin)
-  await click('Initialize models')
-  await p.getByText('Models ready').waitFor()
-  await click('Failed API')
-  await p.getByText('Review & verify').waitFor()
-  const raw = await p.locator('.code').first().locator('span').allTextContents()
-  await card(
-    'A checkout fails. What can we share?',
-    raw.filter(Boolean).slice(1, 10).join('\n'),
-  )
-  const offset = (Date.now() - start) / 1000
-  writeFileSync('release/offset', String(offset))
-  const scene = (n) => at(n + offset)
-  await scene(9)
-  await card(
-    'The ticket needs evidence.',
-    raw.slice(2, 7).join('\n') +
-      '\n\nA customer identifier. An internal host. An access token.',
-  )
-  await scene(19)
-  await p.goto(origin)
-  await scene(22)
-  await click('Initialize models')
-  await p.getByText('Models ready').waitFor()
-  await scene(29)
+  await capture('start', { init: btn('Initialize models') })
+  await p
+    .locator('.art')
+    .screenshot({ path: dir + 'art.png', omitBackground: true })
+  await recordLoad('models', 'Initialize models', 'Models ready')
+  await capture('ready', {
+    example: btn('Failed API'),
+    privacy: btn('Privacy'),
+  })
   await click('Privacy')
-  await scene(35)
+  await capture('privacy', {
+    cache: p.locator('.metric').filter({ hasText: 'App assets' }),
+  })
   await click('Close')
-  await scene(37)
-  await click('Failed API')
-  await p.getByText('Review & verify').waitFor()
-  await scene(47)
+  await recordLoad('scan', 'Failed API', 'Review & verify')
+  const code = p.locator('.code')
+  const lines = await code.first().locator('div > span').allTextContents()
+  const sanitized = await code.last().locator('div > span').allTextContents()
+  assert(
+    lines.some((l) => l.includes('demo_token_')) &&
+      sanitized.some((l) => l.includes('REMOVED_')),
+  )
+  metadata.lines = lines
+  metadata.sanitized = sanitized
+  const registry = {
+    email: mark(1, 'EMAIL_001'),
+    request: mark(1, 'REQUEST_001'),
+  }
+  await capture('log', {
+    ...registry,
+    secret: mark(1, 'REMOVED_001'),
+    toggle: btn('Toggle EMAIL'),
+    rel: btn('Relationships'),
+    headers: btn('headers.txt'),
+    terminal: btn('terminal.png'),
+  })
   await click('headers.txt')
-  await scene(54)
+  await wait('Local AI')
+  await capture('headers', {
+    person: mark(1, 'PERSON_001'),
+    location: mark(1, 'LOCATION_001'),
+    secret: mark(1, 'REMOVED_001'),
+    name: p.locator('.findings section').filter({ hasText: 'Maya Carter' }),
+  })
   await click('terminal.png')
-  await scene(60)
-  const r = await p.locator('canvas').first().boundingBox()
-  await p.mouse.move(r.x + 3, r.y + 2)
+  await wait('OCR + Pattern')
+  const [x, y, w, h] = await box(p.locator('canvas').first())
+  const [sx, sy, sw, sh] = await box(p.locator('canvas').last())
+  const areas = {
+    email: [x + 0.024 * w, y + 0.37 * h, w * 0.32, h * 0.125],
+    mask: [sx + sw * 0.024, sy + sh * 0.37, sw * 0.32, sh * 0.125],
+  }
+  await capture('terminal', areas)
+  // Demonstrate optionally withholding the command, then undo the extra mask.
+  const from = [x + w * 0.021, y + h * 0.18],
+    delta = [w * 0.35, h * 0.155]
+  metadata.drag = [from, delta]
+  await p.mouse.move(...from)
   await p.mouse.down()
-  await p.mouse.move(r.x + 101, r.y + 54, { steps: 18 })
+  const clip = { x: 225, y: 213, width: 974, height: 646 }
+  for (let i = 1; i <= 14; i++) {
+    await p.mouse.move(
+      from[0] + (delta[0] * i) / 14,
+      from[1] + (delta[1] * i) / 14,
+    )
+    await series('drag', i, clip)
+  }
   await p.mouse.up()
-  await scene(65)
+  await capture('masked', { undo: btn('Undo') })
   await click('Undo')
-  await scene(68)
   await click('application.log')
   await click('Toggle EMAIL')
-  await scene(72)
+  await wait('Kept in output')
+  await capture('ignored', {
+    raw: mark(1, 'maya@example.test'),
+    toggle: btn('Toggle EMAIL'),
+  })
   await click('Toggle EMAIL')
-  await scene(76)
+  await capture('protected', { ...registry, rel: btn('Relationships') })
   await click('Relationships')
-  await scene(85)
-  await p
-    .locator('dialog')
-    .getByRole('button', { name: 'response.json' })
-    .first()
-    .click()
-  await scene(94)
+  const emailRow = p.locator('.relation').filter({ hasText: 'EMAIL_001' })
+  const target = emailRow.getByRole('button', { name: 'response.json' })
+  await capture('relations', { email: emailRow, json: target })
+  await target.click()
+  await capture('response', {
+    ...registry,
+    status: code.last().getByText(/"status": 403/),
+    log: btn('application.log'),
+  })
   await click('application.log')
-  await scene(100)
-  await click('Bug report')
-  await p
-    .locator('textarea')
-    .nth(2)
-    .pressSequentially('Submit the checkout form with an expired session.', {
-      delay: 65,
-    })
-  await scene(106)
-  await click('Done')
-  await scene(110)
+  await mark(1, 'REQUEST_001').click()
+  await capture('request', {
+    ...registry,
+    error: code.last().getByText(/missing orders.write/),
+    json: btn('response.json'),
+  })
+  await click('response.json')
+  await mark(1, 'REQUEST_001').click()
+  await capture('pair', {
+    ...registry,
+    status: code.last().getByText(/"status": 403/),
+  })
   await ctx.setOffline(true)
+  assert.equal(await p.evaluate(() => navigator.onLine), false)
   await click('Privacy')
-  await scene(116)
+  await p.locator('dialog').getByText('Offline', { exact: true }).waitFor()
+  await capture('offline', {
+    offline: p.locator('dialog .metric').filter({ hasText: 'Browser' }),
+  })
   await click('Close')
   await p.reload()
-  await click('Initialize models')
-  await p.getByText('Models ready').waitFor()
-  await click('Failed API')
-  await p.getByText('Review & verify').waitFor()
-  await scene(126)
+  await capture('restart', { example: btn('Failed API') })
+  await recordLoad('disconnected', 'Failed API', 'Review & verify')
+  assert.equal(await p.evaluate(() => navigator.onLine), false)
   await click('headers.txt')
-  await scene(131)
+  await wait('Local AI')
+  await capture('offline-ai', {
+    name: mark(1, 'PERSON_001'),
+    offline: p.locator('.local'),
+  })
   await click('terminal.png')
-  await scene(135)
+  await wait('OCR + Pattern')
+  await capture('offline-ocr', { ...areas, report: btn('Edit report') })
+  await click('Edit report')
+  const fields = p.locator('textarea')
+  const notes = [
+    'An order is created.',
+    'HTTP 403 Forbidden.',
+    'Submit checkout without the orders.write permission.',
+  ]
+  await fields.nth(0).fill(notes[0])
+  await fields.nth(1).fill(notes[1])
+  const field = fields.nth(2)
+  for (const [i, word] of notes[2].split(' ').entries()) {
+    await field.pressSequentially((i ? ' ' : '') + word, { delay: 12 })
+    await series('notes', i, { x: 440, y: 111, width: 620, height: 708 })
+  }
+  await click('Done')
   await click('Review & verify')
-  await scene(138)
-  await p.getByRole('checkbox').check()
-  await scene(140)
-  await click('Verify package')
-  await p.getByText('Verified package').waitFor()
-  await scene(146)
-  const dl = p.waitForEvent('download')
+  const check = p.getByRole('checkbox')
+  await capture('review', { check })
+  await check.check()
+  await capture('confirmed', { verify: btn('Verify package') })
+  await recordLoad('checking', 'Verify package', 'Verified package')
+  await capture('verified', {
+    zip: btn('Download ZIP'),
+    status: p.locator('dialog h3'),
+  })
+  const pending = p.waitForEvent('download')
   await click('Download ZIP')
-  const zip = await JSZip.loadAsync(readFileSync(await (await dl).path()))
-  const get = (name) => zip.file('reprokit-package/' + name).async('text')
-  await scene(149)
-  await card(
-    'artifact-002.json',
-    await get('artifacts/artifact-002.json'),
-    'EXTRACTED   /   REPROKIT-PACKAGE.ZIP',
+  const dl = await pending
+  await dl.saveAs(dir + 'demo.zip')
+  const zip = await JSZip.loadAsync(readFileSync(dir + 'demo.zip'), {
+    checkCRC32: true,
+  })
+  const get = (name, type = 'string') =>
+    zip.file('reprokit-package/' + name).async(type)
+  const report = await get('README.md')
+  assert(
+    report.includes(notes[2]),
+    'The typed steps must survive offline verification',
   )
-  await scene(155)
-  await card(
-    'review-summary.json',
-    await get('review-summary.json'),
-    'EXTRACTED   /   REPROKIT-PACKAGE.ZIP',
+  const manifest = JSON.parse(await get('manifest.json'))
+  for (const entry of manifest.entries) {
+    const bytes = await get(entry.path, 'nodebuffer')
+    assert.equal(createHash('sha256').update(bytes).digest('hex'), entry.sha256)
+  }
+  const response = JSON.parse(await get('artifacts/artifact-002.json'))
+  const log = await get('artifacts/artifact-001.log')
+  assert.equal(response.status, 403)
+  assert.equal(response.user.email, 'EMAIL_001')
+  assert(log.includes(response.request_id) && log.includes(response.user.email))
+  assert(
+    !/demo_token_|maya@example.test/.test(
+      log + JSON.stringify(response) + report,
+    ),
   )
-  await scene(160)
-  await card(
-    'Inside the browser',
-    'Text + screenshots → local workers\n\nBERT q8 · ONNX Runtime WASM · Tesseract OCR\nPattern and field scans → shared entity registry\nReview → canvas masks → rescan → SHA-256 + ZIP',
-    'REPROKIT   /   ARCHITECTURE',
+  writeFileSync(
+    dir + 'export.png',
+    await get('artifacts/artifact-003.png', 'nodebuffer'),
   )
-  await scene(167)
-  await card(
-    'Measured on synthetic evidence',
-    Object.entries(data.scores)
-      .map(
-        ([k, v]) =>
-          k.padEnd(12) +
-          '  F1 ' +
-          v.f1.toFixed(3) +
-          '    FP ' +
-          v.fp.length +
-          '    FN ' +
-          v.fn.length,
-      )
-      .join('\n') +
-      '\n\n' +
-      data.removed +
-      ' of ' +
-      data.total +
-      ' labeled occurrences removed.\nSmall fixture set. Inspect every export.',
-    'REPROKIT   /   CHROMIUM   /   8 TEXT FIXTURES',
-  )
-  await scene(175)
-  await card(
-    'Share the bug. Not the secrets.',
-    'Open source. Local-first. Built for developers.\n\nReproKit   ·   SLAY HACKS 2026',
-    'REPROKIT',
-  )
-  await scene(186)
+  metadata.export = {
+    response,
+    summary: JSON.parse(await get('review-summary.json')),
+    paths: manifest.entries.map((e) => e.path),
+  }
+  assert.deepEqual(external, [])
   await ctx.close()
-  await video.saveAs('release/footage.webm')
+  await video.saveAs(dir + 'session.webm')
+  writeFileSync(dir + 'capture.json', JSON.stringify(metadata, null, 2))
+  console.log(
+    'Recorded and verified offline ZIP, reproduction steps and artifact hashes.',
+  )
 } finally {
   await browser.close()
   server.httpServer.close()

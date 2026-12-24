@@ -6,7 +6,11 @@
         {
             "codec_name": "h264",
             "codec_type": "video",
-            "duration": "185.000000"
+            "width": 1920,
+            "height": 1080,
+            "r_frame_rate": "30/1",
+            "duration": "185.000000",
+            "nb_read_frames": "5550"
         }
     ]
 }
